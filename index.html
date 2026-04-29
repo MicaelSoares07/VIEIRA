@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supermercado Vieira - Controle Financeiro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fa;
+            overflow: hidden;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #1e5c3b 0%, #13462c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-logo h1 {
+            color: #1e5c3b;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .login-logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #1e5c3b;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #1e5c3b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #13462c;
+            transform: translateY(-2px);
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c00;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* App Container */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1e5c3b 0%, #13462c 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            padding: 30px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo h2 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .logo-sub {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            margin: 4px 0;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border-left: 3px solid #ffc107;
+        }
+
+        .nav-item .icon {
+            font-size: 20px;
+        }
+
+        .sidebar-footer {
+            padding: 20px 24px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            margin-bottom: 10px;
+        }
+
+        .user-icon {
+            font-size: 24px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 24px;
+            overflow-y: auto;
+            height: 100vh;
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Dashboard Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e5c3b;
+        }
+
+        .stat-value.negative {
+            color: #dc3545;
+        }
+
+        .stat-value.positive {
+            color: #28a745;
+        }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .chart-card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            background: #f8f9fa;
+            color: #666;
+            font-weight: 600;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: #1e5c3b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #13462c;
+        }
+
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 2px;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 2px;
+        }
+
+        .btn-pay {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-paid { background: #d4edda; color: #155724; }
+        .status-paid-late { background: #fff3cd; color: #856404; }
+        .status-overdue { background: #f8d7da; color: #721c24; }
+        .status-pending { background: #d1ecf1; color: #0c5460; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { width: 80px; }
+            .logo h2, .logo-sub, .nav-item span:last-child, .user-info span { display: none; }
+            .nav-item { justify-content: center; padding: 12px; }
+            .main-content { margin-left: 80px; }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <div class="login-logo">
+                <h1>🛒 Supermercado Vieira</h1>
+                <p>Controle Financeiro</p>
+            </div>
+            <div class="error-message" id="loginError">Usuário ou senha incorretos!</div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Usuário</label>
+                    <input type="text" id="username" placeholder="Digite seu usuário" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="password" placeholder="Digite sua senha">
+                </div>
+                <button type="submit" class="login-btn">Entrar no Sistema</button>
+            </form>
+            <div style="margin-top: 20px; padding: 15px; background: #f5f5f5; border-radius: 10px; text-align: center; font-size: 12px; color: #666;">
+                <strong>Credenciais:</strong><br>
+                Usuário: admin<br>
+                Senha: 123
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer" style="display: none;">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>🛒 Supermercado Vieira</h2>
+                <div class="logo-sub">Controle Financeiro</div>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-item active" data-page="dashboard">
+                    <span class="icon">📊</span> <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-page="contas-pagar">
+                    <span class="icon">📤</span> <span>Contas a Pagar</span>
+                </div>
+                <div class="nav-item" data-page="contas-receber">
+                    <span class="icon">📥</span> <span>Contas a Receber</span>
+                </div>
+                <div class="nav-item" data-page="categorias">
+                    <span class="icon">🏷️</span> <span>Categorias</span>
+                </div>
+                <div class="nav-item" data-page="funcionarios">
+                    <span class="icon">👥</span> <span>Funcionários</span>
+                </div>
+                <div class="nav-item" data-page="vales">
+                    <span class="icon">💳</span> <span>Controle de Vales</span>
+                </div>
+                <div class="nav-item" data-page="relatorios">
+                    <span class="icon">📄</span> <span>Relatórios</span>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <span class="user-icon">👨‍💼</span>
+                    <span>Administrador</span>
+                </div>
+                <button class="logout-btn" id="logoutBtn">
+                    <span class="icon">🚪</span> <span>Sair</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content" id="mainContent">
+            <!-- Dashboard Page -->
+            <div class="page active" id="page-dashboard">
+                <div class="section-header">
+                    <h1>Dashboard Financeiro</h1>
+                </div>
+                <div class="stats-grid" id="statsGrid"></div>
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>📊 Entradas vs Saídas</h3>
+                        <div class="chart-container">
+                            <canvas id="inOutChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>📈 Evolução Mensal</h3>
+                        <div class="chart-container">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <h3 style="margin-bottom: 15px;">⚠️ Alertas de Contas Vencidas</h3>
+                    <div id="alertsList"></div>
+                </div>
+            </div>
+
+            <!-- Contas a Pagar Page -->
+            <div class="page" id="page-contas-pagar">
+                <div class="section-header">
+                    <h1>Contas a Pagar</h1>
+                    <button class="btn-primary" onclick="openBillPayModal()">+ Nova Conta</button>
+                </div>
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select id="filterPayStatus" onchange="loadBillsPay()">
+                            <option value="">Todos</option>
+                            <option value="pendente">Pendente</option>
+                            <option value="paga">Paga</option>
+                            <option value="vencida">Vencida</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Categoria</label>
+                        <select id="filterPayCategory" onchange="loadBillsPay()">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Descrição</th><th>Categoria</th><th>Fornecedor</th><th>Valor</th><th>Vencimento</th><th>Pagamento</th><th>Status</th><th>Ações</th></tr>
+                        </thead>
+                        <tbody id="billsPayTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Contas a Receber Page -->
+            <div class="page" id="page-contas-receber">
+                <div class="section-header">
+                    <h1>Contas a Receber</h1>
+                    <button class="btn-primary" onclick="openBillReceiveModal()">+ Nova Conta</button>
+                </div>
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select id="filterReceiveStatus" onchange="loadBillsReceive()">
+                            <option value="">Todos</option>
+                            <option value="pendente">Pendente</option>
+                            <option value="recebida">Recebida</option>
+                            <option value="atrasada">Atrasada</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Categoria</label>
+                        <select id="filterReceiveCategory" onchange="loadBillsReceive()">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Descrição</th><th>Categoria</th><th>Cliente/Origem</th><th>Valor</th><th>Vencimento</th><th>Recebimento</th><th>Status</th><th>Ações</th></tr></thead>
+                        <tbody id="billsReceiveTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Categorias Page -->
+            <div class="page" id="page-categorias">
+                <div class="section-header">
+                    <h1>Categorias Financeiras</h1>
+                    <button class="btn-primary" onclick="openCategoryModal()">+ Nova Categoria</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Nome</th><th>Tipo</th><th>Ações</th></tr></thead>
+                        <tbody id="categoriesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Funcionários Page -->
+            <div class="page" id="page-funcionarios">
+                <div class="section-header">
+                    <h1>Funcionários</h1>
+                    <button class="btn-primary" onclick="openEmployeeModal()">+ Novo Funcionário</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Nome</th><th>CPF</th><th>Cargo</th><th>Telefone</th><th>Admissão</th><th>Status</th><th>Ações</th></tr></thead>
+                        <tbody id="employeesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Vales Page -->
+            <div class="page" id="page-vales">
+                <div class="section-header">
+                    <h1>Controle de Vales</h1>
+                    <button class="btn-primary" onclick="openAdvanceModal()">+ Novo Vale</button>
+                </div>
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label>Funcionário</label>
+                        <select id="filterAdvanceEmployee" onchange="loadAdvances()">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Mês</label>
+                        <input type="month" id="filterAdvanceMonth" onchange="loadAdvances()">
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Funcionário</th><th>Data</th><th>Valor</th><th>Motivo</th><th>Ações</th></tr></thead>
+                        <tbody id="advancesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Relatórios Page -->
+            <div class="page" id="page-relatorios">
+                <div class="section-header">
+                    <h1>Relatórios</h1>
+                </div>
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label>Tipo de Relatório</label>
+                        <select id="reportType">
+                            <option value="contas-pagar">Contas a Pagar</option>
+                            <option value="contas-receber">Contas a Receber</option>
+                            <option value="vales">Vales por Funcionário</option>
+                            <option value="consolidado">Consolidado Mensal</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Período</label>
+                        <input type="month" id="reportMonth">
+                    </div>
+                    <div class="filter-group">
+                        <button class="btn-primary" onclick="generateReport()">Gerar Relatório</button>
+                        <button class="btn-primary" onclick="exportPDF()" style="background: #dc3545;">Exportar PDF</button>
+                    </div>
+                </div>
+                <div class="table-container" id="reportResult"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Conta a Pagar -->
+    <div class="modal" id="billPayModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="billPayModalTitle">Nova Conta a Pagar</h3>
+                <button class="modal-close" onclick="closeModal('billPayModal')">&times;</button>
+            </div>
+            <form id="billPayForm">
+                <input type="hidden" id="billPayId">
+                <div class="form-group"><label>Descrição *</label><input type="text" id="billPayDesc" required></div>
+                <div class="form-group"><label>Categoria *</label><select id="billPayCategory" required></select></div>
+                <div class="form-group"><label>Fornecedor *</label><input type="text" id="billPaySupplier" required></div>
+                <div class="form-group"><label>Valor *</label><input type="number" step="0.01" id="billPayValue" required></div>
+                <div class="form-group"><label>Data de Vencimento *</label><input type="date" id="billPayDueDate" required></div>
+                <div class="form-group"><label>Observação</label><textarea id="billPayObservation" rows="3"></textarea></div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Conta a Receber -->
+    <div class="modal" id="billReceiveModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="billReceiveModalTitle">Nova Conta a Receber</h3>
+                <button class="modal-close" onclick="closeModal('billReceiveModal')">&times;</button>
+            </div>
+            <form id="billReceiveForm">
+                <input type="hidden" id="billReceiveId">
+                <div class="form-group"><label>Descrição *</label><input type="text" id="billReceiveDesc" required></div>
+                <div class="form-group"><label>Categoria *</label><select id="billReceiveCategory" required></select></div>
+                <div class="form-group"><label>Cliente/Origem *</label><input type="text" id="billReceiveOrigin" required></div>
+                <div class="form-group"><label>Valor *</label><input type="number" step="0.01" id="billReceiveValue" required></div>
+                <div class="form-group"><label>Data de Vencimento *</label><input type="date" id="billReceiveDueDate" required></div>
+                <div class="form-group"><label>Observação</label><textarea id="billReceiveObservation" rows="3"></textarea></div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Categoria -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="categoryModalTitle">Nova Categoria</h3>
+                <button class="modal-close" onclick="closeModal('categoryModal')">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <input type="hidden" id="categoryId">
+                <div class="form-group"><label>Nome *</label><input type="text" id="categoryName" required></div>
+                <div class="form-group"><label>Tipo *</label><select id="categoryType" required><option value="entrada">Entrada</option><option value="saida">Saída</option></select></div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Funcionário -->
+    <div class="modal" id="employeeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="employeeModalTitle">Novo Funcionário</h3>
+                <button class="modal-close" onclick="closeModal('employeeModal')">&times;</button>
+            </div>
+            <form id="employeeForm">
+                <input type="hidden" id="employeeId">
+                <div class="form-group"><label>Nome *</label><input type="text" id="employeeName" required></div>
+                <div class="form-group"><label>CPF</label><input type="text" id="employeeCPF" placeholder="000.000.000-00"></div>
+                <div class="form-group"><label>Cargo *</label><input type="text" id="employeeRole" required></div>
+                <div class="form-group"><label>Telefone</label><input type="text" id="employeePhone"></div>
+                <div class="form-group"><label>Data de Admissão *</label><input type="date" id="employeeHireDate" required></div>
+                <div class="form-group"><label>Status</label><select id="employeeStatus"><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select></div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Vale -->
+    <div class="modal" id="advanceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="advanceModalTitle">Novo Vale</h3>
+                <button class="modal-close" onclick="closeModal('advanceModal')">&times;</button>
+            </div>
+            <form id="advanceForm">
+                <input type="hidden" id="advanceId">
+                <div class="form-group"><label>Funcionário *</label><select id="advanceEmployee" required></select></div>
+                <div class="form-group"><label>Data *</label><input type="date" id="advanceDate" required></div>
+                <div class="form-group"><label>Valor *</label><input type="number" step="0.01" id="advanceValue" required></div>
+                <div class="form-group"><label>Motivo *</label><input type="text" id="advanceReason" required placeholder="Ex: Adiantamento salarial"></div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============ STORAGE KEYS ============
+        const STORAGE_KEYS = {
+            CATEGORIES: 'sm_categories',
+            EMPLOYEES: 'sm_employees',
+            BILLS_PAY: 'sm_bills_pay',
+            BILLS_RECEIVE: 'sm_bills_receive',
+            ADVANCES: 'sm_advances'
+        };
+
+        // ============ INITIAL DATA ============
+        const initialCategories = [
+            { id: 1, nome: 'Fornecedor', tipo: 'saida' },
+            { id: 2, nome: 'Energia', tipo: 'saida' },
+            { id: 3, nome: 'Água', tipo: 'saida' },
+            { id: 4, nome: 'Aluguel', tipo: 'saida' },
+            { id: 5, nome: 'Manutenção', tipo: 'saida' },
+            { id: 6, nome: 'Impostos', tipo: 'saida' },
+            { id: 7, nome: 'Vendas', tipo: 'entrada' },
+            { id: 8, nome: 'Recebimento de Cliente', tipo: 'entrada' },
+            { id: 9, nome: 'PIX', tipo: 'entrada' }
+        ];
+
+        const initialEmployees = [
+            { id: 1, nome: 'Maria Silva', cpf: '123.456.789-00', cargo: 'Gerente', telefone: '(11) 99999-9999', admissao: '2024-01-15', status: 'ativo' },
+            { id: 2, nome: 'João Santos', cpf: '987.654.321-00', cargo: 'Caixa', telefone: '(11) 98888-8888', admissao: '2024-02-01', status: 'ativo' }
+        ];
+
+        // ============ STORAGE FUNCTIONS ============
+        function initStorage() {
+            if (!localStorage.getItem(STORAGE_KEYS.CATEGORIES)) {
+                localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(initialCategories));
+            }
+            if (!localStorage.getItem(STORAGE_KEYS.EMPLOYEES)) {
+                localStorage.setItem(STORAGE_KEYS.EMPLOYEES, JSON.stringify(initialEmployees));
+            }
+            if (!localStorage.getItem(STORAGE_KEYS.BILLS_PAY)) {
+                localStorage.setItem(STORAGE_KEYS.BILLS_PAY, JSON.stringify([]));
+            }
+            if (!localStorage.getItem(STORAGE_KEYS.BILLS_RECEIVE)) {
+                localStorage.setItem(STORAGE_KEYS.BILLS_RECEIVE, JSON.stringify([]));
+            }
+            if (!localStorage.getItem(STORAGE_KEYS.ADVANCES)) {
+                localStorage.setItem(STORAGE_KEYS.ADVANCES, JSON.stringify([]));
+            }
+        }
+
+        function getData(key) { return JSON.parse(localStorage.getItem(key)) || []; }
+        function saveData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+        function addItem(key, item) { const items = getData(key); item.id = Date.now(); items.push(item); saveData(key, items); return item; }
+        function updateItem(key, id, updatedItem) { const items = getData(key); const index = items.findIndex(i => i.id == id); if (index !== -1) { items[index] = { ...items[index], ...updatedItem, id: parseInt(id) }; saveData(key, items); return true; } return false; }
+        function deleteItem(key, id) { const items = getData(key); const filtered = items.filter(i => i.id != id); saveData(key, filtered); return true; }
+
+        // ============ AUTH ============
+        function checkAuth() {
+            return sessionStorage.getItem('loggedIn') === 'true';
+        }
+
+        // ============ DASHBOARD ============
+        let inOutChart, monthlyChart;
+
+        function loadDashboard() {
+            const billsPay = getData(STORAGE_KEYS.BILLS_PAY);
+            const billsReceive = getData(STORAGE_KEYS.BILLS_RECEIVE);
+            const advances = getData(STORAGE_KEYS.ADVANCES);
+            
+            const hoje = new Date();
+            const mesAtual = hoje.getMonth();
+            const anoAtual = hoje.getFullYear();
+            
+            let totalPago = 0, totalAPagar = 0, totalRecebido = 0, totalAReceber = 0, contasVencidas = 0;
+            
+            billsPay.forEach(conta => {
+                const dataVenc = new Date(conta.dataVencimento);
+                const isCurrentMonth = dataVenc.getMonth() === mesAtual && dataVenc.getFullYear() === anoAtual;
+                
+                if (conta.status === 'paga' || conta.status === 'paga após vencimento') {
+                    if (isCurrentMonth) totalPago += conta.valor;
+                } else {
+                    if (isCurrentMonth) totalAPagar += conta.valor;
+                    if (dataVenc < hoje && conta.status !== 'paga') contasVencidas++;
+                }
+            });
+            
+            billsReceive.forEach(conta => {
+                const dataVenc = new Date(conta.dataVencimento);
+                const isCurrentMonth = dataVenc.getMonth() === mesAtual && dataVenc.getFullYear() === anoAtual;
+                
+                if (conta.status === 'recebida' || conta.status === 'recebida em atraso') {
+                    if (isCurrentMonth) totalRecebido += conta.valor;
+                } else {
+                    if (isCurrentMonth) totalAReceber += conta.valor;
+                }
+            });
+            
+            const totalValesMes = advances.filter(a => { const d = new Date(a.data); return d.getMonth() === mesAtual && d.getFullYear() === anoAtual; }).reduce((s, a) => s + a.valor, 0);
+            const saldo = totalRecebido - totalPago - totalValesMes;
+            
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-label">Total Pago no Mês</div><div class="stat-value">R$ ${totalPago.toFixed(2)}</div></div>
+                <div class="stat-card"><div class="stat-icon">📝</div><div class="stat-label">Total a Pagar</div><div class="stat-value">R$ ${totalAPagar.toFixed(2)}</div></div>
+                <div class="stat-card"><div class="stat-icon">💵</div><div class="stat-label">Total Recebido no Mês</div><div class="stat-value positive">R$ ${totalRecebido.toFixed(2)}</div></div>
+                <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-label">Total a Receber</div><div class="stat-value">R$ ${totalAReceber.toFixed(2)}</div></div>
+                <div class="stat-card"><div class="stat-icon">⚖️</div><div class="stat-label">Saldo do Período</div><div class="stat-value ${saldo >= 0 ? 'positive' : 'negative'}">R$ ${saldo.toFixed(2)}</div></div>
+                <div class="stat-card"><div class="stat-icon">💳</div><div class="stat-label">Total de Vales no Mês</div><div class="stat-value">R$ ${totalValesMes.toFixed(2)}</div></div>
+                <div class="stat-card"><div class="stat-icon">⚠️</div><div class="stat-label">Contas Vencidas</div><div class="stat-value negative">${contasVencidas}</div></div>
+            `;
+            
+            // Gráficos
+            const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'];
+            const entradas = [12500, 13200, 14800, 15600, 16200, 17100];
+            const saidas = [9800, 10200, 11500, 12100, 12800, 13500];
+            
+            if (inOutChart) inOutChart.destroy();
+            inOutChart = new Chart(document.getElementById('inOutChart'), {
+                type: 'bar',
+                data: { labels: meses, datasets: [{ label: 'Entradas', data: entradas, backgroundColor: 'rgba(40,167,69,0.8)' }, { label: 'Saídas', data: saidas, backgroundColor: 'rgba(220,53,69,0.8)' }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+            
+            if (monthlyChart) monthlyChart.destroy();
+            monthlyChart = new Chart(document.getElementById('monthlyChart'), {
+                type: 'line',
+                data: { labels: meses, datasets: [{ label: 'Saldo', data: entradas.map((e,i) => e - saidas[i]), borderColor: '#1e5c3b', backgroundColor: 'rgba(30,92,59,0.1)', fill: true }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+            
+            // Alertas
+            const alerts = billsPay.filter(c => c.status !== 'paga' && c.status !== 'paga após vencimento' && new Date(c.dataVencimento) < hoje);
+            document.getElementById('alertsList').innerHTML = alerts.length ? alerts.map(a => `<div style="padding:10px; background:#f8d7da; margin:5px 0; border-radius:5px;">⚠️ ${a.descricao} - Venceu em ${a.dataVencimento} - R$ ${a.valor.toFixed(2)}</div>`).join('') : '<p>✅ Nenhum alerta no momento</p>';
+        }
+
+        // ============ CONTAS A PAGAR ============
+        function loadBillsPay() {
+            let bills = getData(STORAGE_KEYS.BILLS_PAY);
+            const status = document.getElementById('filterPayStatus').value;
+            const category = document.getElementById('filterPayCategory').value;
+            if (status) bills = bills.filter(b => b.status === status);
+            if (category) bills = bills.filter(b => b.categoria === category);
+            
+            document.getElementById('billsPayTable').innerHTML = bills.map(b => `
+                <tr>
+                    <td>${b.descricao}</td><td>${b.categoria}</td><td>${b.fornecedor}</td><td>R$ ${b.valor.toFixed(2)}</td>
+                    <td>${b.dataVencimento}</td><td>${b.dataPagamento || '-'}</td>
+                    <td><span class="status-badge status-${b.status === 'paga' ? 'paid' : b.status === 'paga após vencimento' ? 'paid-late' : b.status === 'vencida' ? 'overdue' : 'pending'}">${b.status}</span></td>
+                    <td><button class="btn-edit" onclick="editBillPay(${b.id})">✏️</button><button class="btn-delete" onclick="deleteBillPay(${b.id})">🗑️</button>${b.status !== 'paga' && b.status !== 'paga após vencimento' ? `<button class="btn-pay" onclick="markBillAsPaid(${b.id})">💰</button>` : ''}</td>
+                </tr>
+            `).join('');
+        }
+
+        function openBillPayModal() { document.getElementById('billPayForm').reset(); document.getElementById('billPayId').value = ''; document.getElementById('billPayModal').classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        
+        function editBillPay(id) { const bill = getData(STORAGE_KEYS.BILLS_PAY).find(b => b.id === id); if (bill) { document.getElementById('billPayId').value = bill.id; document.getElementById('billPayDesc').value = bill.descricao; document.getElementById('billPayCategory').value = bill.categoria; document.getElementById('billPaySupplier').value = bill.fornecedor; document.getElementById('billPayValue').value = bill.valor; document.getElementById('billPayDueDate').value = bill.dataVencimento; document.getElementById('billPayObservation').value = bill.observacao || ''; document.getElementById('billPayModal').classList.add('active'); } }
+        
+        function deleteBillPay(id) { if (confirm('Excluir esta conta?')) { deleteItem(STORAGE_KEYS.BILLS_PAY, id); loadBillsPay(); loadDashboard(); } }
+        
+        function markBillAsPaid(id) { const data = prompt('Data de pagamento (YYYY-MM-DD):', new Date().toISOString().split('T')[0]); if (data) { const bill = getData(STORAGE_KEYS.BILLS_PAY).find(b => b.id === id); if (bill) { const status = new Date(data) > new Date(bill.dataVencimento) ? 'paga após vencimento' : 'paga'; updateItem(STORAGE_KEYS.BILLS_PAY, id, { ...bill, dataPagamento: data, status }); loadBillsPay(); loadDashboard(); } } }
+        
+        document.getElementById('billPayForm')?.addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('billPayId').value; const data = { descricao: document.getElementById('billPayDesc').value, categoria: document.getElementById('billPayCategory').value, fornecedor: document.getElementById('billPaySupplier').value, valor: parseFloat(document.getElementById('billPayValue').value), dataVencimento: document.getElementById('billPayDueDate').value, observacao: document.getElementById('billPayObservation').value, status: 'pendente' }; if (id) updateItem(STORAGE_KEYS.BILLS_PAY, id, data); else addItem(STORAGE_KEYS.BILLS_PAY, data); closeModal('billPayModal'); loadBillsPay(); loadDashboard(); });
+
+        // ============ CONTAS A RECEBER ============
+        function loadBillsReceive() {
+            let bills = getData(STORAGE_KEYS.BILLS_RECEIVE);
+            const status = document.getElementById('filterReceiveStatus').value;
+            const category = document.getElementById('filterReceiveCategory').value;
+            if (status) bills = bills.filter(b => b.status === status);
+            if (category) bills = bills.filter(b => b.categoria === category);
+            
+            document.getElementById('billsReceiveTable').innerHTML = bills.map(b => `
+                <tr>
+                    <td>${b.descricao}</td><td>${b.categoria}</td><td>${b.origem}</td><td>R$ ${b.valor.toFixed(2)}</td>
+                    <td>${b.dataVencimento}</td><td>${b.dataRecebimento || '-'}</td>
+                    <td><span class="status-badge">${b.status}</span></td>
+                    <td><button class="btn-edit" onclick="editBillReceive(${b.id})">✏️</button><button class="btn-delete" onclick="deleteBillReceive(${b.id})">🗑️</button>${b.status !== 'recebida' && b.status !== 'recebida em atraso' ? `<button class="btn-pay" onclick="markBillAsReceived(${b.id})">💰</button>` : ''}</td>
+                </tr>
+            `).join('');
+        }
+
+        function openBillReceiveModal() { document.getElementById('billReceiveForm').reset(); document.getElementById('billReceiveId').value = ''; document.getElementById('billReceiveModal').classList.add('active'); }
+        function editBillReceive(id) { const bill = getData(STORAGE_KEYS.BILLS_RECEIVE).find(b => b.id === id); if (bill) { document.getElementById('billReceiveId').value = bill.id; document.getElementById('billReceiveDesc').value = bill.descricao; document.getElementById('billReceiveCategory').value = bill.categoria; document.getElementById('billReceiveOrigin').value = bill.origem; document.getElementById('billReceiveValue').value = bill.valor; document.getElementById('billReceiveDueDate').value = bill.dataVencimento; document.getElementById('billReceiveObservation').value = bill.observacao || ''; document.getElementById('billReceiveModal').classList.add('active'); } }
+        function deleteBillReceive(id) { if (confirm('Excluir esta conta?')) { deleteItem(STORAGE_KEYS.BILLS_RECEIVE, id); loadBillsReceive(); loadDashboard(); } }
+        function markBillAsReceived(id) { const data = prompt('Data de recebimento (YYYY-MM-DD):', new Date().toISOString().split('T')[0]); if (data) { const bill = getData(STORAGE_KEYS.BILLS_RECEIVE).find(b => b.id === id); if (bill) { const status = new Date(data) > new Date(bill.dataVencimento) ? 'recebida em atraso' : 'recebida'; updateItem(STORAGE_KEYS.BILLS_RECEIVE, id, { ...bill, dataRecebimento: data, status }); loadBillsReceive(); loadDashboard(); } } }
+        
+        document.getElementById('billReceiveForm')?.addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('billReceiveId').value; const data = { descricao: document.getElementById('billReceiveDesc').value, categoria: document.getElementById('billReceiveCategory').value, origem: document.getElementById('billReceiveOrigin').value, valor: parseFloat(document.getElementById('billReceiveValue').value), dataVencimento: document.getElementById('billReceiveDueDate').value, observacao: document.getElementById('billReceiveObservation').value, status: 'pendente' }; if (id) updateItem(STORAGE_KEYS.BILLS_RECEIVE, id, data); else addItem(STORAGE_KEYS.BILLS_RECEIVE, data); closeModal('billReceiveModal'); loadBillsReceive(); loadDashboard(); });
+
+        // ============ CATEGORIAS ============
+        function loadCategories() {
+            const categories = getData(STORAGE_KEYS.CATEGORIES);
+            document.getElementById('categoriesTable').innerHTML = categories.map(c => `<tr><td>${c.nome}</td><td>${c.tipo === 'entrada' ? '📥 Entrada' : '📤 Saída'}</td><td><button class="btn-edit" onclick="editCategory(${c.id})">✏️</button><button class="btn-delete" onclick="deleteCategory(${c.id})">🗑️</button></td></tr>`).join('');
+            // Update selects
+            const categoriesIn = categories.filter(c => c.tipo === 'entrada');
+            const categoriesOut = categories.filter(c => c.tipo === 'saida');
+            document.getElementById('billPayCategory').innerHTML = '<option value="">Selecione</option>' + categoriesOut.map(c => `<option value="${c.nome}">${c.nome}</option>`).join('');
+            document.getElementById('billReceiveCategory').innerHTML = '<option value="">Selecione</option>' + categoriesIn.map(c => `<option value="${c.nome}">${c.nome}</option>`).join('');
+            document.getElementById('filterPayCategory').innerHTML = '<option value="">Todas</option>' + categoriesOut.map(c => `<option value="${c.nome}">${c.nome}</option>`).join('');
+            document.getElementById('filterReceiveCategory').innerHTML = '<option value="">Todas</option>' + categoriesIn.map(c => `<option value="${c.nome}">${c.nome}</option>`).join('');
+        }
+
+        function openCategoryModal() { document.getElementById('categoryForm').reset(); document.getElementById('categoryId').value = ''; document.getElementById('categoryModal').classList.add('active'); }
+        function editCategory(id) { const cat = getData(STORAGE_KEYS.CATEGORIES).find(c => c.id === id); if (cat) { document.getElementById('categoryId').value = cat.id; document.getElementById('categoryName').value = cat.nome; document.getElementById('categoryType').value = cat.tipo; document.getElementById('categoryModal').classList.add('active'); } }
+        function deleteCategory(id) { if (confirm('Excluir esta categoria?')) { deleteItem(STORAGE_KEYS.CATEGORIES, id); loadCategories(); } }
+        document.getElementById('categoryForm')?.addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('categoryId').value; const data = { nome: document.getElementById('categoryName').value, tipo: document.getElementById('categoryType').value }; if (id) updateItem(STORAGE_KEYS.CATEGORIES, id, data); else addItem(STORAGE_KEYS.CATEGORIES, data); closeModal('categoryModal'); loadCategories(); });
+
+        // ============ FUNCIONÁRIOS ============
+        function loadEmployees() {
+            const employees = getData(STORAGE_KEYS.EMPLOYEES);
+            document.getElementById('employeesTable').innerHTML = employees.map(e => `<tr><td>${e.nome}</td><td>${e.cpf || '-'}</td><td>${e.cargo}</td><td>${e.telefone || '-'}</td><td>${e.admissao}</td><td>${e.status}</td><td><button class="btn-edit" onclick="editEmployee(${e.id})">✏️</button><button class="btn-delete" onclick="deleteEmployee(${e.id})">🗑️</button></td></tr>`).join('');
+            document.getElementById('advanceEmployee').innerHTML = '<option value="">Selecione</option>' + employees.filter(e => e.status === 'ativo').map(e => `<option value="${e.id}">${e.nome}</option>`).join('');
+            document.getElementById('filterAdvanceEmployee').innerHTML = '<option value="">Todos</option>' + employees.map(e => `<option value="${e.id}">${e.nome}</option>`).join('');
+        }
+
+        function openEmployeeModal() { document.getElementById('employeeForm').reset(); document.getElementById('employeeId').value = ''; document.getElementById('employeeModal').classList.add('active'); }
+        function editEmployee(id) { const emp = getData(STORAGE_KEYS.EMPLOYEES).find(e => e.id === id); if (emp) { document.getElementById('employeeId').value = emp.id; document.getElementById('employeeName').value = emp.nome; document.getElementById('employeeCPF').value = emp.cpf || ''; document.getElementById('employeeRole').value = emp.cargo; document.getElementById('employeePhone').value = emp.telefone || ''; document.getElementById('employeeHireDate').value = emp.admissao; document.getElementById('employeeStatus').value = emp.status; document.getElementById('employeeModal').classList.add('active'); } }
+        function deleteEmployee(id) { if (confirm('Excluir este funcionário?')) { deleteItem(STORAGE_KEYS.EMPLOYEES, id); loadEmployees(); } }
+        document.getElementById('employeeForm')?.addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('employeeId').value; const data = { nome: document.getElementById('employeeName').value, cpf: document.getElementById('employeeCPF').value, cargo: document.getElementById('employeeRole').value, telefone: document.getElementById('employeePhone').value, admissao: document.getElementById('employeeHireDate').value, status: document.getElementById('employeeStatus').value }; if (id) updateItem(STORAGE_KEYS.EMPLOYEES, id, data); else addItem(STORAGE_KEYS.EMPLOYEES, data); closeModal('employeeModal'); loadEmployees(); });
+
+        // ============ VALES ============
+        function loadAdvances() {
+            let advances = getData(STORAGE_KEYS.ADVANCES);
+            const employeeId = document.getElementById('filterAdvanceEmployee').value;
+            const month = document.getElementById('filterAdvanceMonth').value;
+            if (employeeId) advances = advances.filter(a => a.funcionarioId == employeeId);
+            if (month) advances = advances.filter(a => a.data.startsWith(month));
+            
+            const employees = getData(STORAGE_KEYS.EMPLOYEES);
+            document.getElementById('advancesTable').innerHTML = advances.map(a => { const emp = employees.find(e => e.id === a.funcionarioId); return `<tr><td>${emp?.nome || '-'}</td><td>${a.data}</td><td>R$ ${a.valor.toFixed(2)}</td><td>${a.motivo}</td><td><button class="btn-delete" onclick="deleteAdvance(${a.id})">🗑️</button></td></tr>`; }).join('');
+        }
+
+        function openAdvanceModal() { document.getElementById('advanceForm').reset(); document.getElementById('advanceId').value = ''; document.getElementById('advanceDate').value = new Date().toISOString().split('T')[0]; document.getElementById('advanceModal').classList.add('active'); }
+        function deleteAdvance(id) { if (confirm('Excluir este vale?')) { deleteItem(STORAGE_KEYS.ADVANCES, id); loadAdvances(); loadDashboard(); } }
+        document.getElementById('advanceForm')?.addEventListener('submit', (e) => { e.preventDefault(); const data = { funcionarioId: parseInt(document.getElementById('advanceEmployee').value), data: document.getElementById('advanceDate').value, valor: parseFloat(document.getElementById('advanceValue').value), motivo: document.getElementById('advanceReason').value }; addItem(STORAGE_KEYS.ADVANCES, data); closeModal('advanceModal'); loadAdvances(); loadDashboard(); });
+
+        // ============ RELATÓRIOS ============
+        function generateReport() {
+            const type = document.getElementById('reportType').value;
+            const month = document.getElementById('reportMonth').value;
+            const resultDiv = document.getElementById('reportResult');
+            
+            if (type === 'contas-pagar') {
+                let bills = getData(STORAGE_KEYS.BILLS_PAY);
+                if (month) bills = bills.filter(b => b.dataVencimento.startsWith(month));
+                resultDiv.innerHTML = `<h3>Relatório de Contas a Pagar</h3><table><thead><tr><th>Descrição</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead><tbody>${bills.map(b => `<tr><td>${b.descricao}</td><td>R$ ${b.valor.toFixed(2)}</td><td>${b.dataVencimento}</td><td>${b.status}</td></tr>`).join('')}</tbody></table><p><strong>Total: R$ ${bills.reduce((s,b) => s + b.valor, 0).toFixed(2)}</strong></p>`;
+            } else if (type === 'contas-receber') {
+                let bills = getData(STORAGE_KEYS.BILLS_RECEIVE);
+                if (month) bills = bills.filter(b => b.dataVencimento.startsWith(month));
+                resultDiv.innerHTML = `<h3>Relatório de Contas a Receber</h3><table><thead><tr><th>Descrição</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead><tbody>${bills.map(b => `<tr><td>${b.descricao}</td><td>R$ ${b.valor.toFixed(2)}</td><td>${b.dataVencimento}</td><td>${b.status}</td></tr>`).join('')}</tbody></table><p><strong>Total: R$ ${bills.reduce((s,b) => s + b.valor, 0).toFixed(2)}</strong></p>`;
+            } else if (type === 'vales') {
+                let advances = getData(STORAGE_KEYS.ADVANCES);
+                if (month) advances = advances.filter(a => a.data.startsWith(month));
+                const employees = getData(STORAGE_KEYS.EMPLOYEES);
+                resultDiv.innerHTML = `<h3>Relatório de Vales</h3><table><thead><tr><th>Funcionário</th><th>Data</th><th>Valor</th><th>Motivo</th></tr></thead><tbody>${advances.map(a => { const e = employees.find(emp => emp.id === a.funcionarioId); return `<tr><td>${e?.nome || '-'}</td><td>${a.data}</td><td>R$ ${a.valor.toFixed(2)}</td><td>${a.motivo}</td></tr>`; }).join('')}</tbody></table><p><strong>Total: R$ ${advances.reduce((s,a) => s + a.valor, 0).toFixed(2)}</strong></p>`;
+            }
+        }
+
+        function exportPDF() { window.print(); }
+
+        // ============ NAVEGAÇÃO ============
+        function navigateTo(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${page}`).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+            
+            if (page === 'dashboard') loadDashboard();
+            else if (page === 'contas-pagar') { loadCategories(); loadBillsPay(); }
+            else if (page === 'contas-receber') { loadCategories(); loadBillsReceive(); }
+            else if (page === 'categorias') loadCategories();
+            else if (page === 'funcionarios') loadEmployees();
+            else if (page === 'vales') { loadEmployees(); loadAdvances(); }
+        }
+
+        // ============ INIT ============
+        initStorage();
+        
+        document.querySelectorAll('.nav-item').forEach(nav => {
+            nav.addEventListener('click', () => navigateTo(nav.dataset.page));
+        });
+        
+        document.getElementById('logoutBtn')?.addEventListener('click', () => {
+            sessionStorage.removeItem('loggedIn');
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+        });
+        
+        document.getElementById('loginForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (username === 'admin' && password === '123') {
+                sessionStorage.setItem('loggedIn', 'true');
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'flex';
+                loadDashboard(); loadCategories(); loadEmployees();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+                setTimeout(() => document.getElementById('loginError').style.display = 'none', 3000);
+            }
+        });
+        
+        if (checkAuth()) {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'flex';
+            loadDashboard(); loadCategories(); loadEmployees();
+        }
+    </script>
+</body>
+</html>

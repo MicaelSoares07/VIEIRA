@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Supermercado Vieira</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Dashboard Financeiro</h1>
+            <p>Visão geral das finanças do supermercado</p>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>📊 Entradas vs Saídas</h3>
+                <div class="chart-container">
+                    <canvas id="inOutChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>📈 Evolução Mensal</h3>
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="alerts-section" id="alertsSection">
+            <h3>⚠️ Alertas Importantes</h3>
+            <div id="alertsList"></div>
+        </div>
+
+        <div class="vales-summary">
+            <h3>💳 Resumo de Vales por Funcionário</h3>
+            <div class="vales-table" id="valesSummary"></div>
+        </div>
+    </div>
+
+    <script src="../js/storage.js"></script>
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>
